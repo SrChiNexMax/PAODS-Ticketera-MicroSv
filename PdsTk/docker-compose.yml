@@ -1,0 +1,131 @@
+services:
+  pdstk-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pdstk-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "TuPassword123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - pdstk_sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'TuPassword123!' -Q 'SELECT 1' -C || exit 1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  pdstk-db-migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: "src/PdsTk.DbMigrator/PdsTk.DbMigrator.csproj"
+        APP_DLL: "PdsTk.DbMigrator.dll"
+    container_name: pdstk-db-migrator
+    environment:
+      ConnectionStrings__AuthDb: "Server=pdstk-db,1433;Database=PdsTkAuthDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+      ConnectionStrings__IncidentesDb: "Server=pdstk-db,1433;Database=PdsTkIncidentesDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+      ConnectionStrings__CatalogosDb: "Server=pdstk-db,1433;Database=PdsTkCatalogosDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+    depends_on:
+      pdstk-db:
+        condition: service_healthy
+    restart: "no"
+
+  pdstk-auth-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: "src/PdsTk.Servicios.Auth.Api/PdsTk.Servicios.Auth.Api.csproj"
+        APP_DLL: "PdsTk.Servicios.Auth.Api.dll"
+    container_name: pdstk-auth-api
+    environment:
+      ConnectionStrings__AuthDb: "Server=pdstk-db,1433;Database=PdsTkAuthDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+      Jwt__Issuer: "PdsTk.Microservices"
+      Jwt__Audience: "PdsTk.Frontend"
+      Jwt__SecretKey: "PdsTk-Dev-Secret-Key-2026-Change-This-Please"
+      Integracion__ApiKey: "PdsTk-Integration-Key-Dev"
+    ports:
+      - "5031:8080"
+    depends_on:
+      pdstk-db-migrator:
+        condition: service_completed_successfully
+
+  pdstk-incidentes-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: "src/PdsTk.Servicios.Incidentes.Api/PdsTk.Servicios.Incidentes.Api.csproj"
+        APP_DLL: "PdsTk.Servicios.Incidentes.Api.dll"
+    container_name: pdstk-incidentes-api
+    environment:
+      ConnectionStrings__IncidentesDb: "Server=pdstk-db,1433;Database=PdsTkIncidentesDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+      Jwt__Issuer: "PdsTk.Microservices"
+      Jwt__Audience: "PdsTk.Frontend"
+      Jwt__SecretKey: "PdsTk-Dev-Secret-Key-2026-Change-This-Please"
+      Integracion__ApiKey: "PdsTk-Integration-Key-Dev"
+      Integracion__AuthEventosBaseUrl: "http://pdstk-auth-api:8080/"
+      Integracion__CatalogosEventosBaseUrl: "http://pdstk-catalogos-api:8080/"
+      Integracion__SyncIntervalSeconds: 120
+    ports:
+      - "5032:8080"
+    depends_on:
+      pdstk-db-migrator:
+        condition: service_completed_successfully
+      pdstk-auth-api:
+        condition: service_started
+      pdstk-catalogos-api:
+        condition: service_started
+
+  pdstk-catalogos-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: "src/PdsTk.Servicios.Catalogos.Api/PdsTk.Servicios.Catalogos.Api.csproj"
+        APP_DLL: "PdsTk.Servicios.Catalogos.Api.dll"
+    container_name: pdstk-catalogos-api
+    environment:
+      ConnectionStrings__CatalogosDb: "Server=pdstk-db,1433;Database=PdsTkCatalogosDb;User Id=sa;Password=TuPassword123!;TrustServerCertificate=True;Encrypt=False;"
+      Jwt__Issuer: "PdsTk.Microservices"
+      Jwt__Audience: "PdsTk.Frontend"
+      Jwt__SecretKey: "PdsTk-Dev-Secret-Key-2026-Change-This-Please"
+      Integracion__ApiKey: "PdsTk-Integration-Key-Dev"
+    ports:
+      - "5033:8080"
+    depends_on:
+      pdstk-db-migrator:
+        condition: service_completed_successfully
+
+  pdstk-api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_PATH: "src/PdsTk.Api/PdsTk.Api.csproj"
+        APP_DLL: "PdsTk.Api.dll"
+    container_name: pdstk-api-gateway
+    environment:
+      ReverseProxy__Clusters__authCluster__Destinations__destination1__Address: "http://pdstk-auth-api:8080/"
+      ReverseProxy__Clusters__incidentesCluster__Destinations__destination1__Address: "http://pdstk-incidentes-api:8080/"
+      ReverseProxy__Clusters__catalogosCluster__Destinations__destination1__Address: "http://pdstk-catalogos-api:8080/"
+    ports:
+      - "5030:8080"
+    depends_on:
+      pdstk-auth-api:
+        condition: service_started
+      pdstk-incidentes-api:
+        condition: service_started
+      pdstk-catalogos-api:
+        condition: service_started
+
+volumes:
+  pdstk_sqlserver_data:

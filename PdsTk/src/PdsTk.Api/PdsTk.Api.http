@@ -1,0 +1,11 @@
+@PdsTk.Api_HostAddress = http://localhost:5030
+
+GET {{PdsTk.Api_HostAddress}}/api/salud
+Accept: application/json
+
+###
+
+GET {{PdsTk.Api_HostAddress}}/health
+Accept: application/json
+
+###

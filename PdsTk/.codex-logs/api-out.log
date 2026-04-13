@@ -1,0 +1,677 @@
+Compilando...
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (175ms) [Parameters=[], CommandType='Text', CommandTimeout='60']
+      CREATE DATABASE [PdsTkDb];
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (90ms) [Parameters=[], CommandType='Text', CommandTimeout='60']
+      IF SERVERPROPERTY('EngineEdition') <> 5
+      BEGIN
+          ALTER DATABASE [PdsTkDb] SET READ_COMMITTED_SNAPSHOT ON;
+      END;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [__EFMigrationsHistory] (
+          [MigrationId] nvarchar(150) NOT NULL,
+          [ProductVersion] nvarchar(32) NOT NULL,
+          CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (9ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [MigrationId], [ProductVersion]
+      FROM [__EFMigrationsHistory]
+      ORDER BY [MigrationId];
+info: Microsoft.EntityFrameworkCore.Migrations[20402]
+      Applying migration '20260405180841_MigracionInicial'.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [PoliticaSLA] (
+          [Id] int NOT NULL IDENTITY,
+          [Nombre] nvarchar(150) NOT NULL,
+          [Descripcion] nvarchar(500) NOT NULL,
+          [Prioridad] int NOT NULL,
+          [TiempoPrimeraRespuestaMinutos] int NOT NULL,
+          [TiempoResolucionMinutos] int NOT NULL,
+          [Activo] bit NOT NULL,
+          [FechaCreacion] datetime2 NOT NULL,
+          CONSTRAINT [PK_PoliticaSLA] PRIMARY KEY ([Id])
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [Roles] (
+          [Id] int NOT NULL IDENTITY,
+          [Nombre] nvarchar(100) NOT NULL,
+          [Descripcion] nvarchar(500) NOT NULL,
+          [Activo] bit NOT NULL,
+          [FechaCreacion] datetime2 NOT NULL,
+          CONSTRAINT [PK_Roles] PRIMARY KEY ([Id])
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [Usuarios] (
+          [Id] int NOT NULL IDENTITY,
+          [Nombre] nvarchar(200) NOT NULL,
+          [Correo] nvarchar(200) NOT NULL,
+          [Clave] nvarchar(500) NOT NULL,
+          [Activo] bit NOT NULL,
+          [FechaCreacion] datetime2 NOT NULL,
+          [RolId] int NOT NULL,
+          CONSTRAINT [PK_Usuarios] PRIMARY KEY ([Id]),
+          CONSTRAINT [FK_Usuarios_Roles_RolId] FOREIGN KEY ([RolId]) REFERENCES [Roles] ([Id]) ON DELETE NO ACTION
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [Incidentes] (
+          [Id] int NOT NULL IDENTITY,
+          [Titulo] nvarchar(200) NOT NULL,
+          [Codigo] nvarchar(50) NOT NULL,
+          [Descripcion] nvarchar(2000) NOT NULL,
+          [Estado] int NOT NULL,
+          [Prioridad] int NOT NULL,
+          [SolicitanteId] int NOT NULL,
+          [AgenteAsignadoId] int NULL,
+          [PoliticaSLAId] int NOT NULL,
+          [Activo] bit NOT NULL,
+          [FechaCreacion] datetime2 NOT NULL,
+          [FechaPrimeraRespuesta] datetime2 NULL,
+          [FechaActualizacion] datetime2 NULL,
+          [FechaCierre] datetime2 NULL,
+          [FechaLimitePrimeraRespuesta] datetime2 NOT NULL,
+          [FechaLimiteResolucion] datetime2 NOT NULL,
+          [FechaResolucion] datetime2 NULL,
+          CONSTRAINT [PK_Incidentes] PRIMARY KEY ([Id]),
+          CONSTRAINT [FK_Incidentes_PoliticaSLA_PoliticaSLAId] FOREIGN KEY ([PoliticaSLAId]) REFERENCES [PoliticaSLA] ([Id]) ON DELETE NO ACTION,
+          CONSTRAINT [FK_Incidentes_Usuarios_AgenteAsignadoId] FOREIGN KEY ([AgenteAsignadoId]) REFERENCES [Usuarios] ([Id]) ON DELETE NO ACTION,
+          CONSTRAINT [FK_Incidentes_Usuarios_SolicitanteId] FOREIGN KEY ([SolicitanteId]) REFERENCES [Usuarios] ([Id]) ON DELETE NO ACTION
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [ComentariosIncidente] (
+          [Id] int NOT NULL IDENTITY,
+          [Contenido] nvarchar(2000) NOT NULL,
+          [FechaCreacion] datetime2 NOT NULL,
+          [EsInterno] bit NOT NULL,
+          [IncidenteId] int NOT NULL,
+          [UsuarioId] int NOT NULL,
+          CONSTRAINT [PK_ComentariosIncidente] PRIMARY KEY ([Id]),
+          CONSTRAINT [FK_ComentariosIncidente_Incidentes_IncidenteId] FOREIGN KEY ([IncidenteId]) REFERENCES [Incidentes] ([Id]) ON DELETE CASCADE,
+          CONSTRAINT [FK_ComentariosIncidente_Usuarios_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [Usuarios] ([Id]) ON DELETE NO ACTION
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE [RegistrosAuditoria] (
+          [Id] int NOT NULL IDENTITY,
+          [IncidenteId] int NOT NULL,
+          [UsuarioId] int NOT NULL,
+          [TipoAccion] int NOT NULL,
+          [Descripcion] nvarchar(500) NOT NULL,
+          [ValorAnterior] nvarchar(1000) NULL,
+          [ValorNuevo] nvarchar(1000) NULL,
+          [Fecha] datetime2 NOT NULL,
+          CONSTRAINT [PK_RegistrosAuditoria] PRIMARY KEY ([Id]),
+          CONSTRAINT [FK_RegistrosAuditoria_Incidentes_IncidenteId] FOREIGN KEY ([IncidenteId]) REFERENCES [Incidentes] ([Id]) ON DELETE CASCADE,
+          CONSTRAINT [FK_RegistrosAuditoria_Usuarios_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [Usuarios] ([Id]) ON DELETE NO ACTION
+      );
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_ComentariosIncidente_IncidenteId] ON [ComentariosIncidente] ([IncidenteId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_ComentariosIncidente_UsuarioId] ON [ComentariosIncidente] ([UsuarioId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Incidentes_AgenteAsignadoId] ON [Incidentes] ([AgenteAsignadoId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX [IX_Incidentes_Codigo] ON [Incidentes] ([Codigo]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Incidentes_Estado] ON [Incidentes] ([Estado]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Incidentes_PoliticaSLAId] ON [Incidentes] ([PoliticaSLAId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Incidentes_Prioridad] ON [Incidentes] ([Prioridad]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Incidentes_SolicitanteId] ON [Incidentes] ([SolicitanteId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_RegistrosAuditoria_IncidenteId] ON [RegistrosAuditoria] ([IncidenteId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_RegistrosAuditoria_UsuarioId] ON [RegistrosAuditoria] ([UsuarioId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX [IX_Roles_Nombre] ON [Roles] ([Nombre]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE UNIQUE INDEX [IX_Usuarios_Correo] ON [Usuarios] ([Correo]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE INDEX [IX_Usuarios_RolId] ON [Usuarios] ([RolId]);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+      VALUES (N'20260405180841_MigracionInicial', N'8.0.8');
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [r].[Nombre]
+      FROM [Roles] AS [r]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (22ms) [Parameters=[@p0='?' (DbType = Boolean), @p1='?' (Size = 500), @p2='?' (DbType = DateTime2), @p3='?' (Size = 100), @p4='?' (DbType = Boolean), @p5='?' (Size = 500), @p6='?' (DbType = DateTime2), @p7='?' (Size = 100), @p8='?' (DbType = Boolean), @p9='?' (Size = 500), @p10='?' (DbType = DateTime2), @p11='?' (Size = 100), @p12='?' (DbType = Boolean), @p13='?' (Size = 500), @p14='?' (DbType = DateTime2), @p15='?' (Size = 100)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      MERGE [Roles] USING (
+      VALUES (@p0, @p1, @p2, @p3, 0),
+      (@p4, @p5, @p6, @p7, 1),
+      (@p8, @p9, @p10, @p11, 2),
+      (@p12, @p13, @p14, @p15, 3)) AS i ([Activo], [Descripcion], [FechaCreacion], [Nombre], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([Activo], [Descripcion], [FechaCreacion], [Nombre])
+      VALUES (i.[Activo], i.[Descripcion], i.[FechaCreacion], i.[Nombre])
+      OUTPUT INSERTED.[Id], i._Position;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Roles] AS [r]
+      WHERE [r].[Nombre] = N'Administrador'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Roles] AS [r]
+      WHERE [r].[Nombre] = N'Supervisor'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Roles] AS [r]
+      WHERE [r].[Nombre] = N'Agente'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Roles] AS [r]
+      WHERE [r].[Nombre] = N'Solicitante'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [u].[Correo]
+      FROM [Usuarios] AS [u]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (11ms) [Parameters=[@p0='?' (DbType = Boolean), @p1='?' (Size = 500), @p2='?' (Size = 200), @p3='?' (DbType = DateTime2), @p4='?' (Size = 200), @p5='?' (DbType = Int32), @p6='?' (DbType = Boolean), @p7='?' (Size = 500), @p8='?' (Size = 200), @p9='?' (DbType = DateTime2), @p10='?' (Size = 200), @p11='?' (DbType = Int32), @p12='?' (DbType = Boolean), @p13='?' (Size = 500), @p14='?' (Size = 200), @p15='?' (DbType = DateTime2), @p16='?' (Size = 200), @p17='?' (DbType = Int32), @p18='?' (DbType = Boolean), @p19='?' (Size = 500), @p20='?' (Size = 200), @p21='?' (DbType = DateTime2), @p22='?' (Size = 200), @p23='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      MERGE [Usuarios] USING (
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, 0),
+      (@p6, @p7, @p8, @p9, @p10, @p11, 1),
+      (@p12, @p13, @p14, @p15, @p16, @p17, 2),
+      (@p18, @p19, @p20, @p21, @p22, @p23, 3)) AS i ([Activo], [Clave], [Correo], [FechaCreacion], [Nombre], [RolId], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([Activo], [Clave], [Correo], [FechaCreacion], [Nombre], [RolId])
+      VALUES (i.[Activo], i.[Clave], i.[Correo], i.[FechaCreacion], i.[Nombre], i.[RolId])
+      OUTPUT INSERTED.[Id], i._Position;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [PoliticaSLA] AS [p]) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[@p0='?' (DbType = Boolean), @p1='?' (Size = 500), @p2='?' (DbType = DateTime2), @p3='?' (Size = 150), @p4='?' (DbType = Int32), @p5='?' (DbType = Int32), @p6='?' (DbType = Int32), @p7='?' (DbType = Boolean), @p8='?' (Size = 500), @p9='?' (DbType = DateTime2), @p10='?' (Size = 150), @p11='?' (DbType = Int32), @p12='?' (DbType = Int32), @p13='?' (DbType = Int32), @p14='?' (DbType = Boolean), @p15='?' (Size = 500), @p16='?' (DbType = DateTime2), @p17='?' (Size = 150), @p18='?' (DbType = Int32), @p19='?' (DbType = Int32), @p20='?' (DbType = Int32), @p21='?' (DbType = Boolean), @p22='?' (Size = 500), @p23='?' (DbType = DateTime2), @p24='?' (Size = 150), @p25='?' (DbType = Int32), @p26='?' (DbType = Int32), @p27='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      MERGE [PoliticaSLA] USING (
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, 0),
+      (@p7, @p8, @p9, @p10, @p11, @p12, @p13, 1),
+      (@p14, @p15, @p16, @p17, @p18, @p19, @p20, 2),
+      (@p21, @p22, @p23, @p24, @p25, @p26, @p27, 3)) AS i ([Activo], [Descripcion], [FechaCreacion], [Nombre], [Prioridad], [TiempoPrimeraRespuestaMinutos], [TiempoResolucionMinutos], _Position) ON 1=0
+      WHEN NOT MATCHED THEN
+      INSERT ([Activo], [Descripcion], [FechaCreacion], [Nombre], [Prioridad], [TiempoPrimeraRespuestaMinutos], [TiempoResolucionMinutos])
+      VALUES (i.[Activo], i.[Descripcion], i.[FechaCreacion], i.[Nombre], i.[Prioridad], i.[TiempoPrimeraRespuestaMinutos], i.[TiempoResolucionMinutos])
+      OUTPUT INSERTED.[Id], i._Position;
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5030
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\aram2\Documents\Github\PAODS-Ticketera\PdsTk\src\PdsTk.Api
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (16ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__correoNormalizado_0='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE LOWER([u].[Correo]) = @__correoNormalizado_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (11ms) [Parameters=[@__usuarioId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Id] = @__usuarioId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__usuarioId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Id] = @__usuarioId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__usuarioId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Id] = @__usuarioId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__usuarioId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Id] = @__usuarioId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (16ms) [Parameters=[@__prioridad_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [PoliticaSLA] AS [p]
+      WHERE [p].[Activo] = CAST(1 AS bit) AND [p].[Prioridad] = @__prioridad_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (12ms) [Parameters=[@p0='?' (DbType = Boolean), @p1='?' (DbType = Int32), @p2='?' (Size = 50), @p3='?' (Size = 2000), @p4='?' (DbType = Int32), @p5='?' (DbType = DateTime2), @p6='?' (DbType = DateTime2), @p7='?' (DbType = DateTime2), @p8='?' (DbType = DateTime2), @p9='?' (DbType = DateTime2), @p10='?' (DbType = DateTime2), @p11='?' (DbType = DateTime2), @p12='?' (DbType = Int32), @p13='?' (DbType = Int32), @p14='?' (DbType = Int32), @p15='?' (Size = 200)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      INSERT INTO [Incidentes] ([Activo], [AgenteAsignadoId], [Codigo], [Descripcion], [Estado], [FechaActualizacion], [FechaCierre], [FechaCreacion], [FechaLimitePrimeraRespuesta], [FechaLimiteResolucion], [FechaPrimeraRespuesta], [FechaResolucion], [PoliticaSLAId], [Prioridad], [SolicitanteId], [Titulo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[@p0='?' (Size = 500), @p1='?' (DbType = DateTime2), @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (DbType = Int32), @p5='?' (Size = 1000), @p6='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET IMPLICIT_TRANSACTIONS OFF;
+      SET NOCOUNT ON;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6);
+warn: Microsoft.EntityFrameworkCore.Query[20504]
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (61ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (9ms) [Parameters=[@__rolNombre_0='?' (Size = 100)], CommandType='Text', CommandTimeout='30']
+      SELECT [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Activo] = CAST(1 AS bit) AND [r].[Nombre] = @__rolNombre_0
+      ORDER BY [u].[Nombre]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__usuarioId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre]
+      FROM [Usuarios] AS [u]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      WHERE [u].[Id] = @__usuarioId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@p3='?' (DbType = Int32), @p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (DbType = DateTime2), @p4='?' (Size = 500), @p5='?' (DbType = DateTime2), @p6='?' (DbType = Int32), @p7='?' (DbType = Int32), @p8='?' (DbType = Int32), @p9='?' (Size = 1000), @p10='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      UPDATE [Incidentes] SET [AgenteAsignadoId] = @p0, [Estado] = @p1, [FechaActualizacion] = @p2
+      OUTPUT 1
+      WHERE [Id] = @p3;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p4, @p5, @p6, @p7, @p8, @p9, @p10);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@p0='?' (Size = 2000), @p1='?' (DbType = Boolean), @p2='?' (DbType = DateTime2), @p3='?' (DbType = Int32), @p4='?' (DbType = Int32), @p7='?' (DbType = Int32), @p5='?' (DbType = DateTime2), @p6='?' (DbType = DateTime2), @p8='?' (Size = 500), @p9='?' (DbType = DateTime2), @p10='?' (DbType = Int32), @p11='?' (DbType = Int32), @p12='?' (DbType = Int32), @p13='?' (Size = 1000), @p14='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      INSERT INTO [ComentariosIncidente] ([Contenido], [EsInterno], [FechaCreacion], [IncidenteId], [UsuarioId])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      UPDATE [Incidentes] SET [FechaActualizacion] = @p5, [FechaPrimeraRespuesta] = @p6
+      OUTPUT 1
+      WHERE [Id] = @p7;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p8, @p9, @p10, @p11, @p12, @p13, @p14);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (25ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (5ms) [Parameters=[@p0='?' (Size = 2000), @p1='?' (DbType = Boolean), @p2='?' (DbType = DateTime2), @p3='?' (DbType = Int32), @p4='?' (DbType = Int32), @p6='?' (DbType = Int32), @p5='?' (DbType = DateTime2), @p7='?' (Size = 500), @p8='?' (DbType = DateTime2), @p9='?' (DbType = Int32), @p10='?' (DbType = Int32), @p11='?' (DbType = Int32), @p12='?' (Size = 1000), @p13='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      INSERT INTO [ComentariosIncidente] ([Contenido], [EsInterno], [FechaCreacion], [IncidenteId], [UsuarioId])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p0, @p1, @p2, @p3, @p4);
+      UPDATE [Incidentes] SET [FechaActualizacion] = @p5
+      OUTPUT 1
+      WHERE [Id] = @p6;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p7, @p8, @p9, @p10, @p11, @p12, @p13);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+fail: PdsTk.Api.Middleware.ApiExceptionMiddleware[0]
+      Se produjo un error no controlado en la solicitud.
+      System.UnauthorizedAccessException: Solo soporte puede crear comentarios internos.
+         at PdsTk.Aplicacion.CasosDeUso.Incidentes.IncidenteCasoUsoHelper.ValidarPuedeComentar(Incidente incidente, Int32 usuarioActualId, String rolActual, Boolean esInterno) in C:\Users\aram2\Documents\Github\PAODS-Ticketera\PdsTk\src\PdsTk.Aplicacion\CasosDeUso\Incidentes\IncidenteCasosDeUso.cs:line 503
+         at PdsTk.Aplicacion.CasosDeUso.Incidentes.AgregarComentarioIncidenteCasoUso.EjecutarAsync(AgregarComentarioIncidenteSolicitud solicitud, CancellationToken cancellationToken) in C:\Users\aram2\Documents\Github\PAODS-Ticketera\PdsTk\src\PdsTk.Aplicacion\CasosDeUso\Incidentes\IncidenteCasosDeUso.cs:line 273
+         at PdsTk.Api.Controllers.IncidentesController.AgregarComentario(Int32 incidenteId, AgregarComentarioIncidenteRequest request, CancellationToken cancellationToken) in C:\Users\aram2\Documents\Github\PAODS-Ticketera\PdsTk\src\PdsTk.Api\Controllers\IncidentesController.cs:line 118
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.TaskOfIActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeActionMethodAsync>g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeNextActionFilterAsync>g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.<InvokeInnerFilterAsync>g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
+         at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+         at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+         at PdsTk.Api.Middleware.ApiExceptionMiddleware.InvokeAsync(HttpContext context) in C:\Users\aram2\Documents\Github\PAODS-Ticketera\PdsTk\src\PdsTk.Api\Middleware\ApiExceptionMiddleware.cs:line 14
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p3='?' (DbType = Int32), @p0='?' (DbType = Int32), @p1='?' (DbType = DateTime2), @p2='?' (DbType = DateTime2), @p4='?' (Size = 500), @p5='?' (DbType = DateTime2), @p6='?' (DbType = Int32), @p7='?' (DbType = Int32), @p8='?' (DbType = Int32), @p9='?' (Size = 1000), @p10='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      UPDATE [Incidentes] SET [Estado] = @p0, [FechaActualizacion] = @p1, [FechaResolucion] = @p2
+      OUTPUT 1
+      WHERE [Id] = @p3;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p4, @p5, @p6, @p7, @p8, @p9, @p10);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id], [u].[Activo], [u].[Clave], [u].[Correo], [u].[FechaCreacion], [u].[Nombre], [u].[RolId], [r].[Id], [r].[Activo], [r].[Descripcion], [r].[FechaCreacion], [r].[Nombre], [u0].[Id], [u0].[Activo], [u0].[Clave], [u0].[Correo], [u0].[FechaCreacion], [u0].[Nombre], [u0].[RolId], [r0].[Id], [r0].[Activo], [r0].[Descripcion], [r0].[FechaCreacion], [r0].[Nombre], [p].[Id], [p].[Activo], [p].[Descripcion], [p].[FechaCreacion], [p].[Nombre], [p].[Prioridad], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+      FROM [Incidentes] AS [i]
+      INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+      INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+      LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+      LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+      INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+      WHERE [i].[Id] = @__incidenteId_0
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p3='?' (DbType = Int32), @p0='?' (DbType = Int32), @p1='?' (DbType = DateTime2), @p2='?' (DbType = DateTime2), @p4='?' (Size = 500), @p5='?' (DbType = DateTime2), @p6='?' (DbType = Int32), @p7='?' (DbType = Int32), @p8='?' (DbType = Int32), @p9='?' (Size = 1000), @p10='?' (Size = 1000)], CommandType='Text', CommandTimeout='30']
+      SET NOCOUNT ON;
+      UPDATE [Incidentes] SET [Estado] = @p0, [FechaActualizacion] = @p1, [FechaCierre] = @p2
+      OUTPUT 1
+      WHERE [Id] = @p3;
+      INSERT INTO [RegistrosAuditoria] ([Descripcion], [Fecha], [IncidenteId], [TipoAccion], [UsuarioId], [ValorAnterior], [ValorNuevo])
+      OUTPUT INSERTED.[Id]
+      VALUES (@p4, @p5, @p6, @p7, @p8, @p9, @p10);
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@__incidenteId_0='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT [t].[Id], [t].[Activo], [t].[AgenteAsignadoId], [t].[Codigo], [t].[Descripcion], [t].[Estado], [t].[FechaActualizacion], [t].[FechaCierre], [t].[FechaCreacion], [t].[FechaLimitePrimeraRespuesta], [t].[FechaLimiteResolucion], [t].[FechaPrimeraRespuesta], [t].[FechaResolucion], [t].[PoliticaSLAId], [t].[Prioridad], [t].[SolicitanteId], [t].[Titulo], [t].[Id0], [t].[Activo0], [t].[Clave], [t].[Correo], [t].[FechaCreacion0], [t].[Nombre], [t].[RolId], [t].[Id1], [t].[Activo1], [t].[Descripcion0], [t].[FechaCreacion1], [t].[Nombre0], [t].[Id2], [t].[Activo2], [t].[Clave0], [t].[Correo0], [t].[FechaCreacion2], [t].[Nombre1], [t].[RolId0], [t].[Id3], [t].[Activo3], [t].[Descripcion1], [t].[FechaCreacion3], [t].[Nombre2], [t].[Id4], [t].[Activo4], [t].[Descripcion2], [t].[FechaCreacion4], [t].[Nombre3], [t].[Prioridad0], [t].[TiempoPrimeraRespuestaMinutos], [t].[TiempoResolucionMinutos], [t0].[Id], [t0].[Contenido], [t0].[EsInterno], [t0].[FechaCreacion], [t0].[IncidenteId], [t0].[UsuarioId], [t0].[Id0], [t0].[Activo], [t0].[Clave], [t0].[Correo], [t0].[FechaCreacion0], [t0].[Nombre], [t0].[RolId], [t1].[Id], [t1].[Descripcion], [t1].[Fecha], [t1].[IncidenteId], [t1].[TipoAccion], [t1].[UsuarioId], [t1].[ValorAnterior], [t1].[ValorNuevo], [t1].[Id0], [t1].[Activo], [t1].[Clave], [t1].[Correo], [t1].[FechaCreacion], [t1].[Nombre], [t1].[RolId]
+      FROM (
+          SELECT TOP(1) [i].[Id], [i].[Activo], [i].[AgenteAsignadoId], [i].[Codigo], [i].[Descripcion], [i].[Estado], [i].[FechaActualizacion], [i].[FechaCierre], [i].[FechaCreacion], [i].[FechaLimitePrimeraRespuesta], [i].[FechaLimiteResolucion], [i].[FechaPrimeraRespuesta], [i].[FechaResolucion], [i].[PoliticaSLAId], [i].[Prioridad], [i].[SolicitanteId], [i].[Titulo], [u].[Id] AS [Id0], [u].[Activo] AS [Activo0], [u].[Clave], [u].[Correo], [u].[FechaCreacion] AS [FechaCreacion0], [u].[Nombre], [u].[RolId], [r].[Id] AS [Id1], [r].[Activo] AS [Activo1], [r].[Descripcion] AS [Descripcion0], [r].[FechaCreacion] AS [FechaCreacion1], [r].[Nombre] AS [Nombre0], [u0].[Id] AS [Id2], [u0].[Activo] AS [Activo2], [u0].[Clave] AS [Clave0], [u0].[Correo] AS [Correo0], [u0].[FechaCreacion] AS [FechaCreacion2], [u0].[Nombre] AS [Nombre1], [u0].[RolId] AS [RolId0], [r0].[Id] AS [Id3], [r0].[Activo] AS [Activo3], [r0].[Descripcion] AS [Descripcion1], [r0].[FechaCreacion] AS [FechaCreacion3], [r0].[Nombre] AS [Nombre2], [p].[Id] AS [Id4], [p].[Activo] AS [Activo4], [p].[Descripcion] AS [Descripcion2], [p].[FechaCreacion] AS [FechaCreacion4], [p].[Nombre] AS [Nombre3], [p].[Prioridad] AS [Prioridad0], [p].[TiempoPrimeraRespuestaMinutos], [p].[TiempoResolucionMinutos]
+          FROM [Incidentes] AS [i]
+          INNER JOIN [Usuarios] AS [u] ON [i].[SolicitanteId] = [u].[Id]
+          INNER JOIN [Roles] AS [r] ON [u].[RolId] = [r].[Id]
+          LEFT JOIN [Usuarios] AS [u0] ON [i].[AgenteAsignadoId] = [u0].[Id]
+          LEFT JOIN [Roles] AS [r0] ON [u0].[RolId] = [r0].[Id]
+          INNER JOIN [PoliticaSLA] AS [p] ON [i].[PoliticaSLAId] = [p].[Id]
+          WHERE [i].[Id] = @__incidenteId_0
+      ) AS [t]
+      LEFT JOIN (
+          SELECT [c].[Id], [c].[Contenido], [c].[EsInterno], [c].[FechaCreacion], [c].[IncidenteId], [c].[UsuarioId], [u1].[Id] AS [Id0], [u1].[Activo], [u1].[Clave], [u1].[Correo], [u1].[FechaCreacion] AS [FechaCreacion0], [u1].[Nombre], [u1].[RolId]
+          FROM [ComentariosIncidente] AS [c]
+          INNER JOIN [Usuarios] AS [u1] ON [c].[UsuarioId] = [u1].[Id]
+      ) AS [t0] ON [t].[Id] = [t0].[IncidenteId]
+      LEFT JOIN (
+          SELECT [r1].[Id], [r1].[Descripcion], [r1].[Fecha], [r1].[IncidenteId], [r1].[TipoAccion], [r1].[UsuarioId], [r1].[ValorAnterior], [r1].[ValorNuevo], [u2].[Id] AS [Id0], [u2].[Activo], [u2].[Clave], [u2].[Correo], [u2].[FechaCreacion], [u2].[Nombre], [u2].[RolId]
+          FROM [RegistrosAuditoria] AS [r1]
+          INNER JOIN [Usuarios] AS [u2] ON [r1].[UsuarioId] = [u2].[Id]
+      ) AS [t1] ON [t].[Id] = [t1].[IncidenteId]
+      ORDER BY [t].[Id], [t].[Id0], [t].[Id1], [t].[Id2], [t].[Id3], [t].[Id4], [t0].[FechaCreacion], [t0].[Id], [t0].[Id0], [t1].[Id]
