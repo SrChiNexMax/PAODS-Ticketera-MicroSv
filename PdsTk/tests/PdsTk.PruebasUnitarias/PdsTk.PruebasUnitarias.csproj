@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.8" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
@@ -22,7 +23,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PdsTk.Aplicacion\PdsTk.Aplicacion.csproj" />
+    <ProjectReference Include="..\..\src\PdsTk.Contratos\PdsTk.Contratos.csproj" />
     <ProjectReference Include="..\..\src\PdsTk.Dominio\PdsTk.Dominio.csproj" />
+    <ProjectReference Include="..\..\src\PdsTk.Infraestructura\PdsTk.Infraestructura.csproj" />
+    <ProjectReference Include="..\..\src\PdsTk.Servicios.Incidentes.Api\PdsTk.Servicios.Incidentes.Api.csproj" />
+    <ProjectReference Include="..\..\src\PdsTk.Servicios.Incidentes.Persistencia\PdsTk.Servicios.Incidentes.Persistencia.csproj" />
   </ItemGroup>
 
 </Project>

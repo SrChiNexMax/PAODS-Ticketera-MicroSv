@@ -1,0 +1,229 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 4 0 R 6 0 R ] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2014 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+72 770 Td
+(RESUMEN EJECUTIVO - PAODS Ticketera Microservicios) Tj
+T*
+() Tj
+T*
+(1. Objetivo) Tj
+T*
+(El proyecto PAODS Ticketera se reestructuro a una arquitectura de microservicios para mejorar escalabilidad, mantenibilidad y autonomia por dominio funcional.) Tj
+T*
+() Tj
+T*
+(2. Arquitectura General) Tj
+T*
+(La solucion se compone de:) Tj
+T*
+(- Frontend React.) Tj
+T*
+(- API Gateway \\(YARP\\) como punto unico de entrada.) Tj
+T*
+(- Microservicios de Auth, Catalogos e Incidentes.) Tj
+T*
+(- Modulos compartidos de Dominio, Aplicacion, Infraestructura y Contratos.) Tj
+T*
+(- DbMigrator para migraciones y semilla.) Tj
+T*
+(- SQL Server con base de datos separada por servicio.) Tj
+T*
+() Tj
+T*
+(3. Que hace cada microservicio) Tj
+T*
+(Auth:) Tj
+T*
+(- Login y emision de JWT.) Tj
+T*
+(- Perfil del usuario autenticado.) Tj
+T*
+(- Exposicion de snapshot de usuarios para integracion.) Tj
+T*
+() Tj
+T*
+(Catalogos:) Tj
+T*
+(- Consulta de agentes.) Tj
+T*
+(- Consulta de politicas SLA activas.) Tj
+T*
+(- Exposicion de snapshot de politicas para integracion.) Tj
+T*
+() Tj
+T*
+(Incidentes:) Tj
+T*
+(- Gestion completa del ciclo de vida del ticket:) Tj
+T*
+(  crear, listar, consultar detalle, asignar, cambiar estado,) Tj
+T*
+(  comentar, resolver y cerrar.) Tj
+T*
+(- Sincronizacion periodica con Auth y Catalogos para mantener) Tj
+T*
+(  proyecciones locales necesarias para operar de forma desacoplada.) Tj
+T*
+() Tj
+T*
+(4. Comunicacion entre componentes) Tj
+T*
+(Cliente a backend:) Tj
+T*
+(- El frontend consume solo el Gateway \\(http://localhost:5030/api\\).) Tj
+T*
+(- El Gateway enruta a /api/auth, /api/catalogos y /api/incidentes.) Tj
+T*
+() Tj
+T*
+(Integracion interna:) Tj
+T*
+(- Incidentes consulta periodicamente endpoints internos de integracion) Tj
+T*
+(  en Auth y Catalogos usando X-Integration-Key.) Tj
+T*
+(- La informacion recibida se proyecta en su propia base.) Tj
+T*
+() Tj
+T*
+(5. Datos y persistencia) Tj
+T*
+(Se definieron tres bases logicas:) Tj
+T*
+(- PdsTkAuthDb) Tj
+T*
+(- PdsTkCatalogosDb) Tj
+T*
+ET
+
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 1538 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+72 770 Td
+(- PdsTkIncidentesDb) Tj
+T*
+() Tj
+T*
+(Beneficios:) Tj
+T*
+(- Aislamiento por dominio.) Tj
+T*
+(- Menor impacto cruzado ante cambios de esquema.) Tj
+T*
+(- Despliegue y evolucion independiente.) Tj
+T*
+() Tj
+T*
+(Tradeoff:) Tj
+T*
+(- Consistencia eventual para datos replicados entre servicios.) Tj
+T*
+() Tj
+T*
+(6. Seguridad) Tj
+T*
+(- JWT para autenticacion.) Tj
+T*
+(- Autorizacion por roles:) Tj
+T*
+(  Administrador, Supervisor, Agente, Solicitante.) Tj
+T*
+(- Endpoints de integracion protegidos por X-Integration-Key.) Tj
+T*
+() Tj
+T*
+(7. Operacion y despliegue) Tj
+T*
+(Docker Compose levanta:) Tj
+T*
+(- SQL Server) Tj
+T*
+(- DbMigrator) Tj
+T*
+(- Auth API) Tj
+T*
+(- Catalogos API) Tj
+T*
+(- Incidentes API) Tj
+T*
+(- API Gateway) Tj
+T*
+() Tj
+T*
+(Secuencia:) Tj
+T*
+(1\\) Se levanta la base.) Tj
+T*
+(2\\) Se ejecutan migraciones/semilla.) Tj
+T*
+(3\\) Se inician microservicios.) Tj
+T*
+(4\\) El frontend consume por gateway.) Tj
+T*
+() Tj
+T*
+(8. Estado actual) Tj
+T*
+(- Reestructuracion de microservicios implementada.) Tj
+T*
+(- Separacion servicio/persistencia implementada.) Tj
+T*
+(- Contratos de integracion implementados.) Tj
+T*
+(- Sincronizacion Auth/Catalogos -> Incidentes implementada.) Tj
+T*
+(- Pruebas de integracion para sincronizacion implementadas y pasando.) Tj
+T*
+() Tj
+T*
+(9. Beneficio de negocio) Tj
+T*
+(La plataforma queda lista para crecer por dominios,) Tj
+T*
+(con menor riesgo de cambios, mejor control operativo y una base) Tj
+T*
+(solida para evolucionar hacia integraciones mas avanzadas.) Tj
+T*
+ET
+
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000123 00000 n 
+0000000193 00000 n 
+0000000319 00000 n 
+0000002385 00000 n 
+0000002511 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4101
+%%EOF

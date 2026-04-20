@@ -1,0 +1,90 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0 Calibri;}}\f0\fs22
+RESUMEN EJECUTIVO - PAODS Ticketera Microservicios\par
+\par
+1. Objetivo\par
+El proyecto PAODS Ticketera se reestructuro a una arquitectura de microservicios para mejorar escalabilidad, mantenibilidad y autonomia por dominio funcional.\par
+\par
+2. Arquitectura General\par
+La solucion se compone de:\par
+- Frontend React.\par
+- API Gateway (YARP) como punto unico de entrada.\par
+- Microservicios de Auth, Catalogos e Incidentes.\par
+- Modulos compartidos de Dominio, Aplicacion, Infraestructura y Contratos.\par
+- DbMigrator para migraciones y semilla.\par
+- SQL Server con base de datos separada por servicio.\par
+\par
+3. Que hace cada microservicio\par
+Auth:\par
+- Login y emision de JWT.\par
+- Perfil del usuario autenticado.\par
+- Exposicion de snapshot de usuarios para integracion.\par
+\par
+Catalogos:\par
+- Consulta de agentes.\par
+- Consulta de politicas SLA activas.\par
+- Exposicion de snapshot de politicas para integracion.\par
+\par
+Incidentes:\par
+- Gestion completa del ciclo de vida del ticket:\par
+  crear, listar, consultar detalle, asignar, cambiar estado,\par
+  comentar, resolver y cerrar.\par
+- Sincronizacion periodica con Auth y Catalogos para mantener\par
+  proyecciones locales necesarias para operar de forma desacoplada.\par
+\par
+4. Comunicacion entre componentes\par
+Cliente a backend:\par
+- El frontend consume solo el Gateway (http://localhost:5030/api).\par
+- El Gateway enruta a /api/auth, /api/catalogos y /api/incidentes.\par
+\par
+Integracion interna:\par
+- Incidentes consulta periodicamente endpoints internos de integracion\par
+  en Auth y Catalogos usando X-Integration-Key.\par
+- La informacion recibida se proyecta en su propia base.\par
+\par
+5. Datos y persistencia\par
+Se definieron tres bases logicas:\par
+- PdsTkAuthDb\par
+- PdsTkCatalogosDb\par
+- PdsTkIncidentesDb\par
+\par
+Beneficios:\par
+- Aislamiento por dominio.\par
+- Menor impacto cruzado ante cambios de esquema.\par
+- Despliegue y evolucion independiente.\par
+\par
+Tradeoff:\par
+- Consistencia eventual para datos replicados entre servicios.\par
+\par
+6. Seguridad\par
+- JWT para autenticacion.\par
+- Autorizacion por roles:\par
+  Administrador, Supervisor, Agente, Solicitante.\par
+- Endpoints de integracion protegidos por X-Integration-Key.\par
+\par
+7. Operacion y despliegue\par
+Docker Compose levanta:\par
+- SQL Server\par
+- DbMigrator\par
+- Auth API\par
+- Catalogos API\par
+- Incidentes API\par
+- API Gateway\par
+\par
+Secuencia:\par
+1) Se levanta la base.\par
+2) Se ejecutan migraciones/semilla.\par
+3) Se inician microservicios.\par
+4) El frontend consume por gateway.\par
+\par
+8. Estado actual\par
+- Reestructuracion de microservicios implementada.\par
+- Separacion servicio/persistencia implementada.\par
+- Contratos de integracion implementados.\par
+- Sincronizacion Auth/Catalogos -> Incidentes implementada.\par
+- Pruebas de integracion para sincronizacion implementadas y pasando.\par
+\par
+9. Beneficio de negocio\par
+La plataforma queda lista para crecer por dominios,\par
+con menor riesgo de cambios, mejor control operativo y una base\par
+solida para evolucionar hacia integraciones mas avanzadas.
+}

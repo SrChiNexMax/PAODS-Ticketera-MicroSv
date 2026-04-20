@@ -74,6 +74,7 @@ builder.Services.AddHttpClient("integracion-catalogos", client =>
 {
     client.BaseAddress = new Uri(integracionOptions.CatalogosEventosBaseUrl);
 });
+builder.Services.AddSingleton<IIntegracionEventosSyncRunner, IntegracionEventosSyncRunner>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
